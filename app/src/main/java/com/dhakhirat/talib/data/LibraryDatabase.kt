@@ -163,4 +163,4 @@ class LibraryDatabase(context: Context) :
     fun deleteShard(id: String) {
         writableDatabase.delete(SHARDS, "id = ?", arrayOf(id))
     }
-    
+    }
