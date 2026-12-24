@@ -1,3 +1,4 @@
+
 package com.dhakhirat.talib.data
 
 import android.content.Context
@@ -46,10 +47,10 @@ class LibraryBackup(private val context: Context) {
                 })
             }
 
+            backup.put("backupVersion", 1)
             backup.put("words", words)
             backup.put("expressions", expressions)
             backup.put("shards", shards)
-            backup.put("backupVersion", 1)
 
             val file = File(context.cacheDir, "dhakhirat_backup.json")
             file.writeText(backup.toString(2))
@@ -59,72 +60,127 @@ class LibraryBackup(private val context: Context) {
         }
     }
 
+    private fun requiredString(item: JSONObject, key: String): String {
+        require(item.has(key) && !item.isNull(key)) {
+            "Missing field: $key"
+        }
+
+        val value = item.get(key)
+        require(value is String) {
+            "Invalid field: $key"
+        }
+
+        return value
+    }
+
+    private fun requiredArray(backup: JSONObject, key: String): JSONArray {
+        require(backup.has(key) && !backup.isNull(key)) {
+            "Missing section: $key"
+        }
+
+        val value = backup.get(key)
+        require(value is JSONArray) {
+            "Invalid section: $key"
+        }
+
+        return value
+    }
+
     fun importBackup(file: File) {
-        require(file.exists()) { "Backup file not found" }
+        require(file.exists() && file.isFile && file.length() > 0) {
+            "Backup file is empty or missing"
+        }
 
         val backup = JSONObject(file.readText())
+
+        require(backup.optInt("backupVersion", -1) == 1) {
+            "Unsupported backup version"
+        }
+
+        val importedWords = mutableListOf<WordEntry>()
+        val importedExpressions = mutableListOf<ExpressionEntry>()
+        val importedShards = mutableListOf<ShardEntry>()
+
+        val words = requiredArray(backup, "words")
+
+        for (i in 0 until words.length()) {
+            val item = words.getJSONObject(i)
+
+            val id = requiredString(item, "id")
+            val arabicWord = requiredString(item, "arabicWord")
+            val favoriteValue = item.opt("isFavorite")
+
+            require(id.isNotBlank() && arabicWord.isNotBlank()) {
+                "Invalid word entry"
+            }
+            require(favoriteValue is Boolean) {
+                "Invalid favorite value"
+            }
+
+            importedWords.add(
+                WordEntry(
+                    id = id,
+                    arabicWord = arabicWord,
+                    urduMeaning = requiredString(item, "urduMeaning"),
+                    root = requiredString(item, "root"),
+                    bab = requiredString(item, "bab"),
+                    notes = requiredString(item, "notes"),
+                    isFavorite = favoriteValue
+                )
+            )
+        }
+
+        val expressions = requiredArray(backup, "expressions")
+
+        for (i in 0 until expressions.length()) {
+            val item = expressions.getJSONObject(i)
+
+            val id = requiredString(item, "id")
+            val expression = requiredString(item, "expression")
+
+            require(id.isNotBlank() && expression.isNotBlank()) {
+                "Invalid expression entry"
+            }
+
+            importedExpressions.add(
+                ExpressionEntry(
+                    id = id,
+                    title = requiredString(item, "title"),
+                    expression = expression,
+                    meaning = requiredString(item, "meaning"),
+                    notes = requiredString(item, "notes")
+                )
+            )
+        }
+
+        val shards = requiredArray(backup, "shards")
+
+        for (i in 0 until shards.length()) {
+            val item = shards.getJSONObject(i)
+
+            val id = requiredString(item, "id")
+            val title = requiredString(item, "title")
+            val content = requiredString(item, "content")
+
+            require(id.isNotBlank() && title.isNotBlank()) {
+                "Invalid shard entry"
+            }
+
+            importedShards.add(
+                ShardEntry(
+                    id = id,
+                    title = title,
+                    content = content
+                )
+            )
+        }
+
         val database = LibraryDatabase(context)
 
         try {
-            val importedWords = mutableListOf<WordEntry>()
-            val importedExpressions = mutableListOf<ExpressionEntry>()
-            val importedShards = mutableListOf<ShardEntry>()
-
-            val words = backup.optJSONArray("words") ?: JSONArray()
-
-            for (i in 0 until words.length()) {
-                val item = words.getJSONObject(i)
-
-                importedWords.add(
-                    WordEntry(
-                        id = item.getString("id"),
-                        arabicWord = item.getString("arabicWord"),
-                        urduMeaning = item.optString("urduMeaning"),
-                        root = item.optString("root"),
-                        bab = item.optString("bab"),
-                        notes = item.optString("notes"),
-                        isFavorite = item.optBoolean("isFavorite")
-                    )
-                )
-            }
-
-            val expressions =
-                backup.optJSONArray("expressions") ?: JSONArray()
-
-            for (i in 0 until expressions.length()) {
-                val item = expressions.getJSONObject(i)
-
-                importedExpressions.add(
-                    ExpressionEntry(
-                        id = item.getString("id"),
-                        title = item.optString("title"),
-                        expression = item.getString("expression"),
-                        meaning = item.optString("meaning"),
-                        notes = item.optString("notes")
-                    )
-                )
-            }
-
-            val shards = backup.optJSONArray("shards") ?: JSONArray()
-
-            for (i in 0 until shards.length()) {
-                val item = shards.getJSONObject(i)
-
-                importedShards.add(
-                    ShardEntry(
-                        id = item.getString("id"),
-                        title = item.getString("title"),
-                        content = item.getString("content")
-                    )
-                )
-            }
-
             importedWords.forEach { database.saveWord(it) }
-            importedExpressions.forEach {
-                database.saveExpression(it)
-            }
+            importedExpressions.forEach { database.saveExpression(it) }
             importedShards.forEach { database.saveShard(it) }
-
         } finally {
             database.close()
         }
