@@ -1,0 +1,77 @@
+package com.dhakhirat.talib.data
+
+data class SearchSuggestion(
+    val title: String,
+    val subtitle: String,
+    val section: String,
+    val entryId: String
+)
+
+object SearchSuggestions {
+
+    fun build(
+        query: String,
+        words: List<WordEntry>,
+        expressions: List<ExpressionEntry>,
+        shards: List<ShardEntry>
+    ): List<SearchSuggestion> {
+        if (query.isBlank()) return emptyList()
+
+        val results = mutableListOf<SearchSuggestion>()
+
+        words.forEach { word ->
+            if (
+                ArabicText.matches(word.arabicWord, query) ||
+                ArabicText.matches(word.urduMeaning, query) ||
+                ArabicText.matches(word.root, query) ||
+                ArabicText.matches(word.bab, query) ||
+                ArabicText.matches(word.notes, query)
+            ) {
+                results.add(
+                    SearchSuggestion(
+                        title = word.arabicWord,
+                        subtitle = word.urduMeaning.ifBlank { word.root },
+                        section = "الألفاظ",
+                        entryId = word.id
+                    )
+                )
+            }
+        }
+
+        expressions.forEach { entry ->
+            if (
+                ArabicText.matches(entry.title, query) ||
+                ArabicText.matches(entry.expression, query) ||
+                ArabicText.matches(entry.meaning, query) ||
+                ArabicText.matches(entry.notes, query)
+            ) {
+                results.add(
+                    SearchSuggestion(
+                        title = entry.title.ifBlank { entry.expression },
+                        subtitle = entry.meaning,
+                        section = "التعبيرات",
+                        entryId = entry.id
+                    )
+                )
+            }
+        }
+
+        shards.forEach { entry ->
+            if (
+                ArabicText.matches(entry.title, query) ||
+                ArabicText.matches(entry.content, query)
+            ) {
+                results.add(
+                    SearchSuggestion(
+                        title = entry.title,
+                        subtitle = entry.content,
+                        section = "الشذرات",
+                        entryId = entry.id
+                    )
+                )
+            }
+        }
+
+        return results
+    }
+}
