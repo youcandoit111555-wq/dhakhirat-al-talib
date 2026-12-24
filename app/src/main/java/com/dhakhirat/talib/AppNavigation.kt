@@ -1,3 +1,4 @@
+
 package com.dhakhirat.talib
 
 import android.net.Uri
@@ -63,10 +64,19 @@ fun AppNavigation() {
         page = when (page) {
             "alphabet" -> "home"
             "wordList" -> "alphabet"
-            "wordDetail", "wordForm" -> returnPage
+            "wordDetail" -> returnPage
+            "wordForm" -> {
+                if (editingWord != null) "wordDetail" else returnPage
+            }
             "favorites", "expressions", "shards", "search", "settings" -> "home"
-            "expressionDetail", "expressionForm" -> returnPage
-            "shardDetail", "shardForm" -> returnPage
+            "expressionDetail" -> returnPage
+            "expressionForm" -> {
+                if (editingExpression != null) "expressionDetail" else returnPage
+            }
+            "shardDetail" -> returnPage
+            "shardForm" -> {
+                if (editingShard != null) "shardDetail" else returnPage
+            }
             else -> "home"
         }
     }
