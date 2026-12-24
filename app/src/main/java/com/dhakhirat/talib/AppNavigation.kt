@@ -426,6 +426,7 @@ fun AppNavigation() {
 
                         "search" -> SearchScreen(
                             query = searchText,
+                            onQueryChange = { searchText = it },
                             words = repository.searchWords(searchText),
                             expressions = repository.searchExpressions(searchText),
                             shards = repository.searchShards(searchText),
