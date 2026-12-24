@@ -21,6 +21,8 @@ fun SearchScreen(
     onExpressionClick: (ExpressionEntry) -> Unit,
     onShardClick: (ShardEntry) -> Unit
 ) {
+    val searchIsEmpty = ArabicText.normalize(query).isBlank()
+
     Column(modifier = Modifier.fillMaxSize()) {
         OutlinedTextField(
             value = query,
@@ -37,7 +39,18 @@ fun SearchScreen(
             verticalArrangement = Arrangement.spacedBy(8.dp),
             contentPadding = PaddingValues(bottom = 16.dp)
         ) {
-            if (words.isEmpty() && expressions.isEmpty() && shards.isEmpty()) {
+            if (searchIsEmpty) {
+                item {
+                    Text(
+                        "اكتب كلمة للبحث",
+                        style = MaterialTheme.typography.bodyLarge
+                    )
+                }
+            } else if (
+                words.isEmpty() &&
+                expressions.isEmpty() &&
+                shards.isEmpty()
+            ) {
                 item {
                     Text(
                         "لا توجد نتائج",
@@ -50,6 +63,7 @@ fun SearchScreen(
                 item {
                     Text("الألفاظ", style = MaterialTheme.typography.titleMedium)
                 }
+
                 items(words, key = { it.id }) { word ->
                     Card(
                         modifier = Modifier
@@ -61,8 +75,12 @@ fun SearchScreen(
                                 word.arabicWord,
                                 style = MaterialTheme.typography.titleMedium
                             )
-                            if (word.urduMeaning.isNotBlank()) Text(word.urduMeaning)
-                            if (word.root.isNotBlank()) Text("الجذر: ${word.root}")
+                            if (word.urduMeaning.isNotBlank()) {
+                                Text(word.urduMeaning)
+                            }
+                            if (word.root.isNotBlank()) {
+                                Text("الجذر: ${word.root}")
+                            }
                         }
                     }
                 }
@@ -72,6 +90,7 @@ fun SearchScreen(
                 item {
                     Text("التعبيرات", style = MaterialTheme.typography.titleMedium)
                 }
+
                 items(expressions, key = { it.id }) { entry ->
                     Card(
                         modifier = Modifier
@@ -83,7 +102,9 @@ fun SearchScreen(
                                 entry.title.ifBlank { entry.expression },
                                 style = MaterialTheme.typography.titleMedium
                             )
-                            if (entry.meaning.isNotBlank()) Text(entry.meaning)
+                            if (entry.meaning.isNotBlank()) {
+                                Text(entry.meaning)
+                            }
                         }
                     }
                 }
@@ -93,6 +114,7 @@ fun SearchScreen(
                 item {
                     Text("الشذرات", style = MaterialTheme.typography.titleMedium)
                 }
+
                 items(shards, key = { it.id }) { entry ->
                     Card(
                         modifier = Modifier
