@@ -1,3 +1,4 @@
+
 package com.dhakhirat.talib.ui
 
 import androidx.compose.foundation.clickable
@@ -7,6 +8,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -58,7 +61,6 @@ fun WordListScreen(
     showAddButton: Boolean = true
 ) {
     Column(Modifier.fillMaxSize()) {
-
         if (showAddButton) {
             Button(
                 onClick = onAdd,
@@ -92,7 +94,6 @@ fun WordListScreen(
                                 word.arabicWord,
                                 style = MaterialTheme.typography.titleLarge
                             )
-
                             if (word.urduMeaning.isNotBlank()) {
                                 Text(
                                     word.urduMeaning,
@@ -115,7 +116,9 @@ fun WordDetailScreen(
     onFavorite: () -> Unit
 ) {
     Column(
-        Modifier.fillMaxSize(),
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Text(
