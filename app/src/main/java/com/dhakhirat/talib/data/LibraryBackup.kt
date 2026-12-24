@@ -60,12 +60,16 @@ class LibraryBackup(private val context: Context) {
         }
     }
 
-    private fun requiredString(item: JSONObject, key: String): String {
+    private fun requiredString(
+        item: JSONObject,
+        key: String
+    ): String {
         require(item.has(key) && !item.isNull(key)) {
             "Missing field: $key"
         }
 
         val value = item.get(key)
+
         require(value is String) {
             "Invalid field: $key"
         }
@@ -73,12 +77,16 @@ class LibraryBackup(private val context: Context) {
         return value
     }
 
-    private fun requiredArray(backup: JSONObject, key: String): JSONArray {
+    private fun requiredArray(
+        backup: JSONObject,
+        key: String
+    ): JSONArray {
         require(backup.has(key) && !backup.isNull(key)) {
             "Missing section: $key"
         }
 
         val value = backup.get(key)
+
         require(value is JSONArray) {
             "Invalid section: $key"
         }
@@ -87,7 +95,11 @@ class LibraryBackup(private val context: Context) {
     }
 
     fun importBackup(file: File) {
-        require(file.exists() && file.isFile && file.length() > 0) {
+        require(
+            file.exists() &&
+            file.isFile &&
+            file.length() > 0
+        ) {
             "Backup file is empty or missing"
         }
 
@@ -110,9 +122,13 @@ class LibraryBackup(private val context: Context) {
             val arabicWord = requiredString(item, "arabicWord")
             val favoriteValue = item.opt("isFavorite")
 
-            require(id.isNotBlank() && arabicWord.isNotBlank()) {
+            require(
+                id.isNotBlank() &&
+                arabicWord.isNotBlank()
+            ) {
                 "Invalid word entry"
             }
+
             require(favoriteValue is Boolean) {
                 "Invalid favorite value"
             }
@@ -138,7 +154,10 @@ class LibraryBackup(private val context: Context) {
             val id = requiredString(item, "id")
             val expression = requiredString(item, "expression")
 
-            require(id.isNotBlank() && expression.isNotBlank()) {
+            require(
+                id.isNotBlank() &&
+                expression.isNotBlank()
+            ) {
                 "Invalid expression entry"
             }
 
@@ -162,7 +181,10 @@ class LibraryBackup(private val context: Context) {
             val title = requiredString(item, "title")
             val content = requiredString(item, "content")
 
-            require(id.isNotBlank() && title.isNotBlank()) {
+            require(
+                id.isNotBlank() &&
+                title.isNotBlank()
+            ) {
                 "Invalid shard entry"
             }
 
@@ -178,9 +200,11 @@ class LibraryBackup(private val context: Context) {
         val database = LibraryDatabase(context)
 
         try {
-            importedWords.forEach { database.saveWord(it) }
-            importedExpressions.forEach { database.saveExpression(it) }
-            importedShards.forEach { database.saveShard(it) }
+            database.restoreBackup(
+                importedWords,
+                importedExpressions,
+                importedShards
+            )
         } finally {
             database.close()
         }
