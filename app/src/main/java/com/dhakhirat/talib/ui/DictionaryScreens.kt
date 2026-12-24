@@ -18,7 +18,9 @@ import com.dhakhirat.talib.data.WordEntry
 fun AlphabetScreen(
     onSelect: (String) -> Unit
 ) {
-    val sections = DictionaryOrganizer.arabicLetters + DictionaryOrganizer.NO_ROOT
+    val sections =
+        DictionaryOrganizer.arabicLetters + DictionaryOrganizer.NO_ROOT
+
     LazyVerticalGrid(
         columns = GridCells.Fixed(3),
         modifier = Modifier.fillMaxSize(),
@@ -30,10 +32,18 @@ fun AlphabetScreen(
             Card(
                 onClick = { onSelect(section) },
                 modifier = Modifier.height(76.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.surface
+                )
             ) {
-                Box(Modifier.fillMaxSize(), contentAlignment = androidx.compose.ui.Alignment.Center) {
-                    Text(section, style = MaterialTheme.typography.titleLarge)
+                Box(
+                    Modifier.fillMaxSize(),
+                    contentAlignment = androidx.compose.ui.Alignment.Center
+                ) {
+                    Text(
+                        section,
+                        style = MaterialTheme.typography.titleLarge
+                    )
                 }
             }
         }
@@ -44,26 +54,50 @@ fun AlphabetScreen(
 fun WordListScreen(
     words: List<WordEntry>,
     onSelect: (WordEntry) -> Unit,
-    onAdd: () -> Unit
+    onAdd: () -> Unit,
+    showAddButton: Boolean = true
 ) {
     Column(Modifier.fillMaxSize()) {
-        Button(onClick = onAdd, modifier = Modifier.fillMaxWidth()) {
-            Text("إضافة لفظ جديد")
+
+        if (showAddButton) {
+            Button(
+                onClick = onAdd,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text("إضافة لفظ جديد")
+            }
+            Spacer(Modifier.height(8.dp))
         }
-        Spacer(Modifier.height(8.dp))
+
         if (words.isEmpty()) {
-            Text("لا توجد ألفاظ في هذا القسم", modifier = Modifier.padding(16.dp))
+            Text(
+                "لا توجد ألفاظ في هذا القسم",
+                modifier = Modifier.padding(16.dp)
+            )
         } else {
-            LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            LazyColumn(
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
                 items(words, key = { it.id }) { word ->
                     Card(
-                        modifier = Modifier.fillMaxWidth().clickable { onSelect(word) },
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { onSelect(word) },
+                        colors = CardDefaults.cardColors(
+                            containerColor = MaterialTheme.colorScheme.surface
+                        )
                     ) {
                         Column(Modifier.padding(16.dp)) {
-                            Text(word.arabicWord, style = MaterialTheme.typography.titleLarge)
+                            Text(
+                                word.arabicWord,
+                                style = MaterialTheme.typography.titleLarge
+                            )
+
                             if (word.urduMeaning.isNotBlank()) {
-                                Text(word.urduMeaning, style = MaterialTheme.typography.bodyMedium)
+                                Text(
+                                    word.urduMeaning,
+                                    style = MaterialTheme.typography.bodyMedium
+                                )
                             }
                         }
                     }
@@ -84,15 +118,52 @@ fun WordDetailScreen(
         Modifier.fillMaxSize(),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Text(word.arabicWord, style = MaterialTheme.typography.headlineMedium)
-        if (word.urduMeaning.isNotBlank()) Text("المعنى: ${word.urduMeaning}")
-        if (word.root.isNotBlank()) Text("الجذر / المادة: ${word.root}")
-        if (word.bab.isNotBlank()) Text("الباب: ${word.bab}")
-        if (word.notes.isNotBlank()) Text("ملاحظات: ${word.notes}")
-        OutlinedButton(onClick = onFavorite, modifier = Modifier.fillMaxWidth()) {
-            Text(if (word.isFavorite) "إزالة من المفضلة" else "إضافة إلى المفضلة")
+        Text(
+            word.arabicWord,
+            style = MaterialTheme.typography.headlineMedium
+        )
+
+        if (word.urduMeaning.isNotBlank()) {
+            Text("المعنى: ${word.urduMeaning}")
         }
-        Button(onClick = onEdit, modifier = Modifier.fillMaxWidth()) { Text("تعديل") }
-        TextButton(onClick = onDelete, modifier = Modifier.fillMaxWidth()) { Text("حذف") }
+
+        if (word.root.isNotBlank()) {
+            Text("الجذر / المادة: ${word.root}")
+        }
+
+        if (word.bab.isNotBlank()) {
+            Text("الباب: ${word.bab}")
+        }
+
+        if (word.notes.isNotBlank()) {
+            Text("ملاحظات: ${word.notes}")
+        }
+
+        OutlinedButton(
+            onClick = onFavorite,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text(
+                if (word.isFavorite) {
+                    "إزالة من المفضلة"
+                } else {
+                    "إضافة إلى المفضلة"
+                }
+            )
+        }
+
+        Button(
+            onClick = onEdit,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text("تعديل")
+        }
+
+        TextButton(
+            onClick = onDelete,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text("حذف")
+        }
     }
 }
