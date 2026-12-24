@@ -1,4 +1,3 @@
-
 package com.dhakhirat.talib.data
 
 object ArabicText {
@@ -14,9 +13,11 @@ object ArabicText {
     }
 
     fun matches(text: String, query: String): Boolean {
-        if (query.isBlank()) return true
+        val normalizedQuery = normalize(query)
 
-        return normalize(text).contains(normalize(query))
+        if (normalizedQuery.isBlank()) return false
+
+        return normalize(text).contains(normalizedQuery)
     }
 
     fun areSame(first: String, second: String): Boolean {
