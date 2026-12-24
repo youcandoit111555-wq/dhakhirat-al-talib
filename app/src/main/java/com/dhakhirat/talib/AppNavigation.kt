@@ -63,17 +63,10 @@ fun AppNavigation() {
         page = when (page) {
             "alphabet" -> "home"
             "wordList" -> "alphabet"
-            "wordDetail" -> returnPage
-            "wordForm" -> returnPage
-            "favorites" -> "home"
-            "expressions" -> "home"
-            "expressionDetail" -> returnPage
-            "expressionForm" -> returnPage
-            "shards" -> "home"
-            "shardDetail" -> returnPage
-            "shardForm" -> returnPage
-            "search" -> "home"
-            "settings" -> "home"
+            "wordDetail", "wordForm" -> returnPage
+            "favorites", "expressions", "shards", "search", "settings" -> "home"
+            "expressionDetail", "expressionForm" -> returnPage
+            "shardDetail", "shardForm" -> returnPage
             else -> "home"
         }
     }
@@ -84,8 +77,10 @@ fun AppNavigation() {
         if (uri != null) {
             try {
                 val file = backup.exportBackup()
-                context.contentResolver.openOutputStream(uri)?.use { output ->
-                    file.inputStream().use { input -> input.copyTo(output) }
+                val output = context.contentResolver.openOutputStream(uri)
+                    ?: throw IllegalStateException("Output stream unavailable")
+                output.use { stream ->
+                    file.inputStream().use { input -> input.copyTo(stream) }
                 }
                 Toast.makeText(
                     context,
@@ -107,10 +102,12 @@ fun AppNavigation() {
     ) { uri: Uri? ->
         if (uri != null) {
             try {
+                val input = context.contentResolver.openInputStream(uri)
+                    ?: throw IllegalStateException("Input stream unavailable")
                 val file = File(context.cacheDir, "dhakhirat_import.json")
-                context.contentResolver.openInputStream(uri)?.use { input ->
+                input.use { source ->
                     FileOutputStream(file).use { output ->
-                        input.copyTo(output)
+                        source.copyTo(output)
                     }
                 }
                 backup.importBackup(file)
@@ -138,7 +135,10 @@ fun AppNavigation() {
         goBack()
     }
 
-    NotebookTheme(darkTheme = darkMode) {
+    NotebookTheme(
+        darkTheme = darkMode,
+        fontSize = fontSize
+    ) {
         CompositionLocalProvider(
             LocalLayoutDirection provides LayoutDirection.Rtl
         ) {
@@ -231,7 +231,11 @@ fun AppNavigation() {
                                 returnPage = "favorites"
                                 page = "wordDetail"
                             },
-                            onAdd = { }
+                            onAdd = {
+                                editingWord = null
+                                returnPage = "favorites"
+                                page = "wordForm"
+                            }
                         )
 
                         "wordDetail" -> {
@@ -250,14 +254,11 @@ fun AppNavigation() {
                                         showDeleteDialog = true
                                     },
                                     onFavorite = {
-                                        repository.saveWord(
-                                            word.copy(
-                                                isFavorite = !word.isFavorite
-                                            )
-                                        )
-                                        selectedWord = word.copy(
+                                        val updated = word.copy(
                                             isFavorite = !word.isFavorite
                                         )
+                                        repository.saveWord(updated)
+                                        selectedWord = updated
                                         refresh()
                                     }
                                 )
@@ -459,9 +460,7 @@ fun AppNavigation() {
                                 preferences.fontSize = it
                             },
                             onExportBackup = {
-                                exportLauncher.launch(
-                                    "dhakhirat_backup.json"
-                                )
+                                exportLauncher.launch("dhakhirat_backup.json")
                             },
                             onImportBackup = {
                                 importLauncher.launch(
