@@ -1,9 +1,12 @@
+
 package com.dhakhirat.talib.ui
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -82,12 +85,18 @@ fun SimpleDetailScreen(
     onDelete: () -> Unit
 ) {
     Column(
-        Modifier.fillMaxSize(),
+        Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Text(title, style = MaterialTheme.typography.headlineSmall)
         Text(content, style = MaterialTheme.typography.bodyLarge)
-        Button(onClick = onEdit, modifier = Modifier.fillMaxWidth()) { Text("تعديل") }
-        TextButton(onClick = onDelete, modifier = Modifier.fillMaxWidth()) { Text("حذف") }
+        Button(onClick = onEdit, modifier = Modifier.fillMaxWidth()) {
+            Text("تعديل")
+        }
+        TextButton(onClick = onDelete, modifier = Modifier.fillMaxWidth()) {
+            Text("حذف")
+        }
     }
 }
