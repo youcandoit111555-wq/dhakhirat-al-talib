@@ -1,4 +1,3 @@
-
 package com.dhakhirat.talib.data
 
 import android.content.ContentValues
@@ -13,15 +12,13 @@ class LibraryDatabase(context: Context) :
     companion object {
         private const val DATABASE_NAME = "dhakhirat_student.db"
         private const val DATABASE_VERSION = 1
-
         private const val WORDS = "words"
         private const val EXPRESSIONS = "expressions"
         private const val SHARDS = "shards"
     }
 
     override fun onCreate(db: SQLiteDatabase) {
-        db.execSQL(
-            """
+        db.execSQL("""
             CREATE TABLE $WORDS (
                 id TEXT PRIMARY KEY,
                 arabicWord TEXT NOT NULL,
@@ -31,11 +28,8 @@ class LibraryDatabase(context: Context) :
                 notes TEXT NOT NULL,
                 isFavorite INTEGER NOT NULL
             )
-            """.trimIndent()
-        )
-
-        db.execSQL(
-            """
+        """.trimIndent())
+        db.execSQL("""
             CREATE TABLE $EXPRESSIONS (
                 id TEXT PRIMARY KEY,
                 title TEXT NOT NULL,
@@ -43,33 +37,34 @@ class LibraryDatabase(context: Context) :
                 meaning TEXT NOT NULL,
                 notes TEXT NOT NULL
             )
-            """.trimIndent()
-        )
-
-        db.execSQL(
-            """
+        """.trimIndent())
+        db.execSQL("""
             CREATE TABLE $SHARDS (
                 id TEXT PRIMARY KEY,
                 title TEXT NOT NULL,
                 content TEXT NOT NULL
             )
-            """.trimIndent()
-        )
+        """.trimIndent())
     }
 
-    override fun onUpgrade(
-        db: SQLiteDatabase,
-        oldVersion: Int,
-        newVersion: Int
-    ) {
+    override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
         // Future database upgrades will be handled here.
     }
 
-    private fun Cursor.string(column: String): String {
-        return getString(getColumnIndexOrThrow(column)) ?: ""
-    }
+    private fun Cursor.string(column: String): String =
+        getString(getColumnIndexOrThrow(column)) ?: ""
 
-    // WORDS
+    private fun saveWithoutChangingOrder(table: String, id: String, values: ContentValues) {
+        val db = writableDatabase
+        db.beginTransaction()
+        try {
+            val updated = db.update(table, values, "id = ?", arrayOf(id))
+            if (updated == 0) db.insertOrThrow(table, null, values)
+            db.setTransactionSuccessful()
+        } finally {
+            db.endTransaction()
+        }
+    }
 
     fun saveWord(word: WordEntry) {
         val values = ContentValues().apply {
@@ -81,50 +76,33 @@ class LibraryDatabase(context: Context) :
             put("notes", word.notes)
             put("isFavorite", if (word.isFavorite) 1 else 0)
         }
-
-        writableDatabase.insertWithOnConflict(
-            WORDS,
-            null,
-            values,
-            SQLiteDatabase.CONFLICT_REPLACE
-        )
+        saveWithoutChangingOrder(WORDS, word.id, values)
     }
 
     fun getAllWords(): List<WordEntry> {
         val result = mutableListOf<WordEntry>()
-        val cursor = readableDatabase.query(
-            WORDS, null, null, null, null, null, "rowid ASC"
-        )
-
+        val cursor = readableDatabase.query(WORDS, null, null, null, null, null, "rowid ASC")
         cursor.use {
-            while (it.moveToNext()) {
-                result.add(
-                    WordEntry(
-                        id = it.string("id"),
-                        arabicWord = it.string("arabicWord"),
-                        urduMeaning = it.string("urduMeaning"),
-                        root = it.string("root"),
-                        bab = it.string("bab"),
-                        notes = it.string("notes"),
-                        isFavorite = it.getInt(
-                            it.getColumnIndexOrThrow("isFavorite")
-                        ) == 1
-                    )
+            while (it.moveToNext()) result.add(
+                WordEntry(
+                    id = it.string("id"),
+                    arabicWord = it.string("arabicWord"),
+                    urduMeaning = it.string("urduMeaning"),
+                    root = it.string("root"),
+                    bab = it.string("bab"),
+                    notes = it.string("notes"),
+                    isFavorite = it.getInt(it.getColumnIndexOrThrow("isFavorite")) == 1
                 )
-            }
+            )
         }
         return result
     }
 
-    fun getFavoriteWords(): List<WordEntry> {
-        return getAllWords().filter { it.isFavorite }
-    }
+    fun getFavoriteWords(): List<WordEntry> = getAllWords().filter { it.isFavorite }
 
     fun deleteWord(id: String) {
         writableDatabase.delete(WORDS, "id = ?", arrayOf(id))
     }
-
-    // EXPRESSIONS
 
     fun saveExpression(entry: ExpressionEntry) {
         val values = ContentValues().apply {
@@ -134,33 +112,22 @@ class LibraryDatabase(context: Context) :
             put("meaning", entry.meaning)
             put("notes", entry.notes)
         }
-
-        writableDatabase.insertWithOnConflict(
-            EXPRESSIONS,
-            null,
-            values,
-            SQLiteDatabase.CONFLICT_REPLACE
-        )
+        saveWithoutChangingOrder(EXPRESSIONS, entry.id, values)
     }
 
     fun getAllExpressions(): List<ExpressionEntry> {
         val result = mutableListOf<ExpressionEntry>()
-        val cursor = readableDatabase.query(
-            EXPRESSIONS, null, null, null, null, null, "rowid ASC"
-        )
-
+        val cursor = readableDatabase.query(EXPRESSIONS, null, null, null, null, null, "rowid ASC")
         cursor.use {
-            while (it.moveToNext()) {
-                result.add(
-                    ExpressionEntry(
-                        id = it.string("id"),
-                        title = it.string("title"),
-                        expression = it.string("expression"),
-                        meaning = it.string("meaning"),
-                        notes = it.string("notes")
-                    )
+            while (it.moveToNext()) result.add(
+                ExpressionEntry(
+                    id = it.string("id"),
+                    title = it.string("title"),
+                    expression = it.string("expression"),
+                    meaning = it.string("meaning"),
+                    notes = it.string("notes")
                 )
-            }
+            )
         }
         return result
     }
@@ -169,39 +136,26 @@ class LibraryDatabase(context: Context) :
         writableDatabase.delete(EXPRESSIONS, "id = ?", arrayOf(id))
     }
 
-    // SHARDS
-
     fun saveShard(entry: ShardEntry) {
         val values = ContentValues().apply {
             put("id", entry.id)
             put("title", entry.title)
             put("content", entry.content)
         }
-
-        writableDatabase.insertWithOnConflict(
-            SHARDS,
-            null,
-            values,
-            SQLiteDatabase.CONFLICT_REPLACE
-        )
+        saveWithoutChangingOrder(SHARDS, entry.id, values)
     }
 
     fun getAllShards(): List<ShardEntry> {
         val result = mutableListOf<ShardEntry>()
-        val cursor = readableDatabase.query(
-            SHARDS, null, null, null, null, null, "rowid ASC"
-        )
-
+        val cursor = readableDatabase.query(SHARDS, null, null, null, null, null, "rowid ASC")
         cursor.use {
-            while (it.moveToNext()) {
-                result.add(
-                    ShardEntry(
-                        id = it.string("id"),
-                        title = it.string("title"),
-                        content = it.string("content")
-                    )
+            while (it.moveToNext()) result.add(
+                ShardEntry(
+                    id = it.string("id"),
+                    title = it.string("title"),
+                    content = it.string("content")
                 )
-            }
+            )
         }
         return result
     }
@@ -209,4 +163,4 @@ class LibraryDatabase(context: Context) :
     fun deleteShard(id: String) {
         writableDatabase.delete(SHARDS, "id = ?", arrayOf(id))
     }
-}
+    }
