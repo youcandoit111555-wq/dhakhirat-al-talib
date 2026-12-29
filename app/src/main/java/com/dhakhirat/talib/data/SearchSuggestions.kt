@@ -110,7 +110,9 @@ object SearchSuggestions {
             if (matches) {
                 results.add(
                     SearchSuggestion(
-                        title = entry.title,
+                        title = entry.title.ifBlank {
+                            entry.content.trim().take(60)
+                        },
                         subtitle = entry.content,
                         section = "الشذرات",
                         entryId = entry.id
