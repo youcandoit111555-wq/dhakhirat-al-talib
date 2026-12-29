@@ -1,3 +1,4 @@
+
 package com.dhakhirat.talib.data
 
 data class SearchSuggestion(
@@ -13,20 +14,37 @@ object SearchSuggestions {
         query: String,
         words: List<WordEntry>,
         expressions: List<ExpressionEntry>,
-        shards: List<ShardEntry>
+        shards: List<ShardEntry>,
+        mode: String = "all"
     ): List<SearchSuggestion> {
+
         if (query.isBlank()) return emptyList()
 
         val results = mutableListOf<SearchSuggestion>()
 
         words.forEach { word ->
-            if (
-                ArabicText.matches(word.arabicWord, query) ||
-                ArabicText.matches(word.urduMeaning, query) ||
-                ArabicText.matches(word.root, query) ||
-                ArabicText.matches(word.bab, query) ||
-                ArabicText.matches(word.notes, query)
-            ) {
+
+            val matches = when (mode) {
+                "arabic" -> {
+                    ArabicText.matches(word.arabicWord, query) ||
+                    ArabicText.matches(word.root, query) ||
+                    ArabicText.matches(word.bab, query)
+                }
+
+                "urdu" -> {
+                    ArabicText.matches(word.urduMeaning, query)
+                }
+
+                else -> {
+                    ArabicText.matches(word.arabicWord, query) ||
+                    ArabicText.matches(word.urduMeaning, query) ||
+                    ArabicText.matches(word.root, query) ||
+                    ArabicText.matches(word.bab, query) ||
+                    ArabicText.matches(word.notes, query)
+                }
+            }
+
+            if (matches) {
                 results.add(
                     SearchSuggestion(
                         title = word.arabicWord,
@@ -39,12 +57,26 @@ object SearchSuggestions {
         }
 
         expressions.forEach { entry ->
-            if (
-                ArabicText.matches(entry.title, query) ||
-                ArabicText.matches(entry.expression, query) ||
-                ArabicText.matches(entry.meaning, query) ||
-                ArabicText.matches(entry.notes, query)
-            ) {
+
+            val matches = when (mode) {
+                "arabic" -> {
+                    ArabicText.matches(entry.title, query) ||
+                    ArabicText.matches(entry.expression, query)
+                }
+
+                "urdu" -> {
+                    ArabicText.matches(entry.meaning, query)
+                }
+
+                else -> {
+                    ArabicText.matches(entry.title, query) ||
+                    ArabicText.matches(entry.expression, query) ||
+                    ArabicText.matches(entry.meaning, query) ||
+                    ArabicText.matches(entry.notes, query)
+                }
+            }
+
+            if (matches) {
                 results.add(
                     SearchSuggestion(
                         title = entry.title.ifBlank { entry.expression },
@@ -57,10 +89,25 @@ object SearchSuggestions {
         }
 
         shards.forEach { entry ->
-            if (
-                ArabicText.matches(entry.title, query) ||
-                ArabicText.matches(entry.content, query)
-            ) {
+
+            val matches = when (mode) {
+                "arabic" -> {
+                    ArabicText.matches(entry.title, query) ||
+                    ArabicText.matches(entry.content, query)
+                }
+
+                "urdu" -> {
+                    ArabicText.matches(entry.title, query) ||
+                    ArabicText.matches(entry.content, query)
+                }
+
+                else -> {
+                    ArabicText.matches(entry.title, query) ||
+                    ArabicText.matches(entry.content, query)
+                }
+            }
+
+            if (matches) {
                 results.add(
                     SearchSuggestion(
                         title = entry.title,
