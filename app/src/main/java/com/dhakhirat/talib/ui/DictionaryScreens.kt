@@ -12,6 +12,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.dhakhirat.talib.data.DictionaryOrganizer
@@ -41,7 +42,7 @@ fun AlphabetScreen(
             ) {
                 Box(
                     Modifier.fillMaxSize(),
-                    contentAlignment = androidx.compose.ui.Alignment.Center
+                    contentAlignment = Alignment.Center
                 ) {
                     Text(
                         section,
@@ -163,21 +164,30 @@ fun WordDetailScreen(
             Text("تعديل")
         }
 
-        OutlinedButton(
-            onClick = onAddAnother,
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Text(
-                "＋",
-                style = MaterialTheme.typography.headlineSmall
-            )
-        }
-
         TextButton(
             onClick = onDelete,
             modifier = Modifier.fillMaxWidth()
         ) {
             Text("حذف")
+        }
+
+        Box(
+            modifier = Modifier.fillMaxWidth(),
+            contentAlignment = Alignment.Center
+        ) {
+            OutlinedButton(
+                onClick = onAddAnother,
+                contentPadding = PaddingValues(
+                    horizontal = 14.dp,
+                    vertical = 2.dp
+                ),
+                modifier = Modifier.size(44.dp)
+            ) {
+                Text(
+                    "＋",
+                    style = MaterialTheme.typography.titleLarge
+                )
+            }
         }
     }
 }
