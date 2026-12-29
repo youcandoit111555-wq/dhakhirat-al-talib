@@ -1,4 +1,3 @@
-
 package com.dhakhirat.talib.ui
 
 import androidx.compose.foundation.layout.*
@@ -145,6 +144,16 @@ fun HomeScreen(
                             }
                         }
                     }
+                }
+            }
+
+            // Add new word button
+            item(span = { GridItemSpan(3) }) {
+                Button(
+                    onClick = onAddWord,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text("إضافة كلمة جديدة")
                 }
             }
 
