@@ -1,4 +1,3 @@
-
 package com.dhakhirat.talib.ui
 
 import androidx.compose.foundation.clickable
@@ -144,43 +143,57 @@ fun WordDetailScreen(
             Text("ملاحظات: ${word.notes}")
         }
 
-        OutlinedButton(
-            onClick = onFavorite,
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Text(
-                if (word.isFavorite) {
-                    "إزالة من المفضلة"
-                } else {
-                    "إضافة إلى المفضلة"
-                }
-            )
-        }
-
-        Button(
-            onClick = onEdit,
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Text("تعديل")
-        }
-
-        TextButton(
-            onClick = onDelete,
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Text("حذف")
-        }
-
-        Box(
+        Row(
             modifier = Modifier.fillMaxWidth(),
-            contentAlignment = Alignment.Center
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
             OutlinedButton(
-                onClick = onAddAnother,
+                onClick = onFavorite,
+                modifier = Modifier.weight(1f),
                 contentPadding = PaddingValues(
-                    horizontal = 14.dp,
-                    vertical = 2.dp
-                ),
+                    horizontal = 4.dp,
+                    vertical = 8.dp
+                )
+            ) {
+                Text(
+                    if (word.isFavorite) "إزالة المفضلة" else "المفضلة",
+                    style = MaterialTheme.typography.labelSmall,
+                    maxLines = 1
+                )
+            }
+
+            Button(
+                onClick = onEdit,
+                modifier = Modifier.weight(1f),
+                contentPadding = PaddingValues(
+                    horizontal = 4.dp,
+                    vertical = 8.dp
+                )
+            ) {
+                Text(
+                    "تعديل",
+                    style = MaterialTheme.typography.labelSmall
+                )
+            }
+
+            TextButton(
+                onClick = onDelete,
+                modifier = Modifier.weight(1f),
+                contentPadding = PaddingValues(
+                    horizontal = 4.dp,
+                    vertical = 8.dp
+                )
+            ) {
+                Text(
+                    "حذف",
+                    style = MaterialTheme.typography.labelSmall
+                )
+            }
+
+            OutlinedButton(
+                onClick = onAddAnother,
+                contentPadding = PaddingValues(0.dp),
                 modifier = Modifier.size(44.dp)
             ) {
                 Text(
