@@ -183,7 +183,7 @@ class LibraryBackup(private val context: Context) {
 
             require(
                 id.isNotBlank() &&
-                title.isNotBlank()
+                content.isNotBlank()
             ) {
                 "Invalid shard entry"
             }
