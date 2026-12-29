@@ -371,6 +371,10 @@ fun AppNavigation() {
                                         repository.saveWord(updated)
                                         selectedWord = updated
                                         refresh()
+                                    },
+                                    onAddAnother = {
+                                        editingWord = null
+                                        page = "wordForm"
                                     }
                                 )
                             }
