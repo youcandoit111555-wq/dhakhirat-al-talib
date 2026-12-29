@@ -32,6 +32,7 @@ fun AppNavigation() {
     var page by remember { mutableStateOf("home") }
     var returnPage by remember { mutableStateOf("home") }
     var searchText by remember { mutableStateOf("") }
+    var searchMode by remember { mutableStateOf("all") }
     var selectedSection by remember { mutableStateOf("") }
 
     var words by remember { mutableStateOf(emptyList<WordEntry>()) }
@@ -89,12 +90,24 @@ fun AppNavigation() {
                 val file = backup.exportBackup()
                 val output = context.contentResolver.openOutputStream(uri)
                     ?: throw IllegalStateException("Output stream unavailable")
+
                 output.use { stream ->
-                    file.inputStream().use { input -> input.copyTo(stream) }
+                    file.inputStream().use { input ->
+                        input.copyTo(stream)
+                    }
                 }
-                Toast.makeText(context, "تم إنشاء النسخة الاحتياطية", Toast.LENGTH_SHORT).show()
+
+                Toast.makeText(
+                    context,
+                    "تم إنشاء النسخة الاحتياطية",
+                    Toast.LENGTH_SHORT
+                ).show()
             } catch (exception: Exception) {
-                Toast.makeText(context, "تعذر إنشاء النسخة الاحتياطية", Toast.LENGTH_LONG).show()
+                Toast.makeText(
+                    context,
+                    "تعذر إنشاء النسخة الاحتياطية",
+                    Toast.LENGTH_LONG
+                ).show()
             }
         }
     }
@@ -106,15 +119,29 @@ fun AppNavigation() {
             try {
                 val input = context.contentResolver.openInputStream(uri)
                     ?: throw IllegalStateException("Input stream unavailable")
+
                 val file = File(context.cacheDir, "dhakhirat_import.json")
+
                 input.use { source ->
-                    FileOutputStream(file).use { output -> source.copyTo(output) }
+                    FileOutputStream(file).use { output ->
+                        source.copyTo(output)
+                    }
                 }
+
                 backup.importBackup(file)
                 refresh()
-                Toast.makeText(context, "تمت استعادة البيانات", Toast.LENGTH_SHORT).show()
+
+                Toast.makeText(
+                    context,
+                    "تمت استعادة البيانات",
+                    Toast.LENGTH_SHORT
+                ).show()
             } catch (exception: Exception) {
-                Toast.makeText(context, "تعذرت استعادة النسخة", Toast.LENGTH_LONG).show()
+                Toast.makeText(
+                    context,
+                    "تعذرت استعادة النسخة",
+                    Toast.LENGTH_LONG
+                ).show()
             }
         }
     }
@@ -123,22 +150,69 @@ fun AppNavigation() {
         refresh()
     }
 
-    val homeSuggestions = remember(searchText, words, expressions, shards) {
-        SearchSuggestions.build(searchText, words, expressions, shards).take(7)
+    val homeSuggestions = remember(
+        searchText,
+        searchMode,
+        words,
+        expressions,
+        shards
+    ) {
+        SearchSuggestions.build(
+            searchText,
+            words,
+            expressions,
+            shards,
+            searchMode
+        ).take(7)
     }
+
+    val searchMatches = remember(
+        searchText,
+        searchMode,
+        words,
+        expressions,
+        shards
+    ) {
+        SearchSuggestions.build(
+            searchText,
+            words,
+            expressions,
+            shards,
+            searchMode
+        )
+    }
+
+    val matchedWordIds = searchMatches
+        .filter { it.section == "الألفاظ" }
+        .map { it.entryId }
+        .toSet()
+
+    val matchedExpressionIds = searchMatches
+        .filter { it.section == "التعبيرات" }
+        .map { it.entryId }
+        .toSet()
+
+    val matchedShardIds = searchMatches
+        .filter { it.section == "الشذرات" }
+        .map { it.entryId }
+        .toSet()
 
     BackHandler(enabled = page != "home") {
         goBack()
     }
 
     NotebookTheme(darkTheme = darkMode, fontSize = fontSize) {
-        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+        CompositionLocalProvider(
+            LocalLayoutDirection provides LayoutDirection.Rtl
+        ) {
             Surface(
                 modifier = Modifier.fillMaxSize(),
                 color = MaterialTheme.colorScheme.background
             ) {
                 Column(
-                    modifier = Modifier.fillMaxSize().padding(16.dp)
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(16.dp)
                 ) {
                     if (page != "home") {
                         val title = when (page) {
@@ -157,7 +231,12 @@ fun AppNavigation() {
                             "settings" -> "الإعدادات"
                             else -> "ذخيرة الطالب"
                         }
-                        NotebookTopBar(title = title, onBack = { goBack() })
+
+                        NotebookTopBar(
+                            title = title,
+                            onBack = { goBack() }
+                        )
+
                         Spacer(Modifier.height(12.dp))
                     }
 
@@ -165,7 +244,13 @@ fun AppNavigation() {
                         "home" -> HomeScreen(
                             searchQuery = searchText,
                             suggestions = homeSuggestions,
-                            onSearchChange = { searchText = it },
+                            searchMode = searchMode,
+                            onSearchModeChange = {
+                                searchMode = it
+                            },
+                            onSearchChange = {
+                                searchText = it
+                            },
                             onSearch = {
                                 refresh()
                                 page = "search"
@@ -173,21 +258,29 @@ fun AppNavigation() {
                             onSuggestionClick = { suggestion ->
                                 when (suggestion.section) {
                                     "الألفاظ" -> {
-                                        words.firstOrNull { it.id == suggestion.entryId }?.let {
+                                        words.firstOrNull {
+                                            it.id == suggestion.entryId
+                                        }?.let {
                                             selectedWord = it
                                             returnPage = "home"
                                             page = "wordDetail"
                                         }
                                     }
+
                                     "التعبيرات" -> {
-                                        expressions.firstOrNull { it.id == suggestion.entryId }?.let {
+                                        expressions.firstOrNull {
+                                            it.id == suggestion.entryId
+                                        }?.let {
                                             selectedExpression = it
                                             returnPage = "home"
                                             page = "expressionDetail"
                                         }
                                     }
+
                                     "الشذرات" -> {
-                                        shards.firstOrNull { it.id == suggestion.entryId }?.let {
+                                        shards.firstOrNull {
+                                            it.id == suggestion.entryId
+                                        }?.let {
                                             selectedShard = it
                                             returnPage = "home"
                                             page = "shardDetail"
@@ -200,14 +293,22 @@ fun AppNavigation() {
                                 returnPage = "home"
                                 page = "wordForm"
                             },
-                            onWords = { page = "alphabet" },
-                            onExpressions = { page = "expressions" },
+                            onWords = {
+                                page = "alphabet"
+                            },
+                            onExpressions = {
+                                page = "expressions"
+                            },
                             onFavorites = {
                                 refresh()
                                 page = "favorites"
                             },
-                            onShards = { page = "shards" },
-                            onSettings = { page = "settings" }
+                            onShards = {
+                                page = "shards"
+                            },
+                            onSettings = {
+                                page = "settings"
+                            }
                         )
 
                         "alphabet" -> AlphabetScreen(
@@ -219,7 +320,10 @@ fun AppNavigation() {
                         )
 
                         "wordList" -> WordListScreen(
-                            words = DictionaryOrganizer.wordsForSection(words, selectedSection),
+                            words = DictionaryOrganizer.wordsForSection(
+                                words,
+                                selectedSection
+                            ),
                             onSelect = {
                                 selectedWord = it
                                 returnPage = "wordList"
@@ -245,6 +349,7 @@ fun AppNavigation() {
 
                         "wordDetail" -> {
                             val word = selectedWord
+
                             if (word != null) {
                                 WordDetailScreen(
                                     word = word,
@@ -259,7 +364,10 @@ fun AppNavigation() {
                                         showDeleteDialog = true
                                     },
                                     onFavorite = {
-                                        val updated = word.copy(isFavorite = !word.isFavorite)
+                                        val updated = word.copy(
+                                            isFavorite = !word.isFavorite
+                                        )
+
                                         repository.saveWord(updated)
                                         selectedWord = updated
                                         refresh()
@@ -270,6 +378,7 @@ fun AppNavigation() {
 
                         "wordForm" -> {
                             val word = editingWord
+
                             WordForm(
                                 initialWord = word?.arabicWord ?: "",
                                 initialMeaning = word?.urduMeaning ?: "",
@@ -277,8 +386,10 @@ fun AppNavigation() {
                                 initialBab = word?.bab ?: "",
                                 initialNotes = word?.notes ?: ""
                             ) { arabic, meaning, root, bab, notes ->
+
                                 val newWord = WordEntry(
-                                    id = word?.id ?: java.util.UUID.randomUUID().toString(),
+                                    id = word?.id
+                                        ?: java.util.UUID.randomUUID().toString(),
                                     arabicWord = arabic,
                                     urduMeaning = meaning,
                                     root = root,
@@ -286,14 +397,29 @@ fun AppNavigation() {
                                     notes = notes,
                                     isFavorite = word?.isFavorite ?: false
                                 )
+
                                 pendingWord = newWord
-                                if (DictionaryRules.hasDuplicate(newWord, repository.getWords())) {
+
+                                if (
+                                    DictionaryRules.hasDuplicate(
+                                        newWord,
+                                        repository.getWords()
+                                    )
+                                ) {
                                     showDuplicateDialog = true
                                 } else {
                                     repository.saveWord(newWord)
                                     selectedWord = newWord
                                     refresh()
-                                    page = "wordDetail"
+
+                                    page = if (
+                                        word == null &&
+                                        returnPage == "wordList"
+                                    ) {
+                                        "wordList"
+                                    } else {
+                                        "wordDetail"
+                                    }
                                 }
                             }
                         }
@@ -314,13 +440,22 @@ fun AppNavigation() {
 
                         "expressionDetail" -> {
                             val entry = selectedExpression
+
                             if (entry != null) {
                                 SimpleDetailScreen(
-                                    title = entry.title.ifBlank { entry.expression },
+                                    title = entry.title.ifBlank {
+                                        entry.expression
+                                    },
                                     content = buildString {
                                         append(entry.expression)
-                                        if (entry.meaning.isNotBlank()) append("\n\n" + entry.meaning)
-                                        if (entry.notes.isNotBlank()) append("\n\n" + entry.notes)
+
+                                        if (entry.meaning.isNotBlank()) {
+                                            append("\n\n" + entry.meaning)
+                                        }
+
+                                        if (entry.notes.isNotBlank()) {
+                                            append("\n\n" + entry.notes)
+                                        }
                                     },
                                     onEdit = {
                                         editingExpression = entry
@@ -329,7 +464,9 @@ fun AppNavigation() {
                                     onDelete = {
                                         deleteType = "expression"
                                         deleteId = entry.id
-                                        deleteTitle = entry.title.ifBlank { entry.expression }
+                                        deleteTitle = entry.title.ifBlank {
+                                            entry.expression
+                                        }
                                         showDeleteDialog = true
                                     }
                                 )
@@ -338,19 +475,23 @@ fun AppNavigation() {
 
                         "expressionForm" -> {
                             val entry = editingExpression
+
                             ExpressionForm(
                                 initialTitle = entry?.title ?: "",
                                 initialExpression = entry?.expression ?: "",
                                 initialMeaning = entry?.meaning ?: "",
                                 initialNotes = entry?.notes ?: ""
                             ) { title, expression, meaning, notes ->
+
                                 val saved = ExpressionEntry(
-                                    id = entry?.id ?: java.util.UUID.randomUUID().toString(),
+                                    id = entry?.id
+                                        ?: java.util.UUID.randomUUID().toString(),
                                     title = title,
                                     expression = expression,
                                     meaning = meaning,
                                     notes = notes
                                 )
+
                                 repository.saveExpression(saved)
                                 selectedExpression = saved
                                 refresh()
@@ -374,6 +515,7 @@ fun AppNavigation() {
 
                         "shardDetail" -> {
                             val entry = selectedShard
+
                             if (entry != null) {
                                 SimpleDetailScreen(
                                     title = entry.title,
@@ -394,15 +536,19 @@ fun AppNavigation() {
 
                         "shardForm" -> {
                             val entry = editingShard
+
                             ShardForm(
                                 initialTitle = entry?.title ?: "",
                                 initialContent = entry?.content ?: ""
                             ) { title, content ->
+
                                 val saved = ShardEntry(
-                                    id = entry?.id ?: java.util.UUID.randomUUID().toString(),
+                                    id = entry?.id
+                                        ?: java.util.UUID.randomUUID().toString(),
                                     title = title,
                                     content = content
                                 )
+
                                 repository.saveShard(saved)
                                 selectedShard = saved
                                 refresh()
@@ -412,10 +558,18 @@ fun AppNavigation() {
 
                         "search" -> SearchScreen(
                             query = searchText,
-                            onQueryChange = { searchText = it },
-                            words = repository.searchWords(searchText),
-                            expressions = repository.searchExpressions(searchText),
-                            shards = repository.searchShards(searchText),
+                            onQueryChange = {
+                                searchText = it
+                            },
+                            words = words.filter {
+                                it.id in matchedWordIds
+                            },
+                            expressions = expressions.filter {
+                                it.id in matchedExpressionIds
+                            },
+                            shards = shards.filter {
+                                it.id in matchedShardIds
+                            },
                             onWordClick = {
                                 selectedWord = it
                                 returnPage = "search"
@@ -445,10 +599,17 @@ fun AppNavigation() {
                                 preferences.fontSize = it
                             },
                             onExportBackup = {
-                                exportLauncher.launch("dhakhirat_backup.json")
+                                exportLauncher.launch(
+                                    "dhakhirat_backup.json"
+                                )
                             },
                             onImportBackup = {
-                                importLauncher.launch(arrayOf("application/json", "text/*"))
+                                importLauncher.launch(
+                                    arrayOf(
+                                        "application/json",
+                                        "text/*"
+                                    )
+                                )
                             }
                         )
                     }
@@ -462,12 +623,21 @@ fun AppNavigation() {
             word = pendingWord!!.arabicWord,
             onSaveAnyway = {
                 val word = pendingWord!!
+
                 repository.saveWord(word)
                 selectedWord = word
                 pendingWord = null
                 showDuplicateDialog = false
                 refresh()
-                page = "wordDetail"
+
+                page = if (
+                    editingWord == null &&
+                    returnPage == "wordList"
+                ) {
+                    "wordList"
+                } else {
+                    "wordDetail"
+                }
             },
             onCancel = {
                 pendingWord = null
@@ -485,6 +655,7 @@ fun AppNavigation() {
                     "expression" -> repository.deleteExpression(deleteId)
                     "shard" -> repository.deleteShard(deleteId)
                 }
+
                 showDeleteDialog = false
                 refresh()
                 page = returnPage
