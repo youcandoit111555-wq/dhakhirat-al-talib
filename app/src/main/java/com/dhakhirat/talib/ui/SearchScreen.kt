@@ -1,3 +1,4 @@
+
 package com.dhakhirat.talib.ui
 
 import androidx.compose.foundation.clickable
@@ -123,7 +124,9 @@ fun SearchScreen(
                     ) {
                         Column(Modifier.padding(14.dp)) {
                             Text(
-                                entry.title,
+                                entry.title.ifBlank {
+                                    entry.content.trim().take(60)
+                                },
                                 style = MaterialTheme.typography.titleMedium
                             )
                             Text(entry.content, maxLines = 3)
