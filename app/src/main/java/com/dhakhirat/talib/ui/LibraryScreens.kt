@@ -67,7 +67,12 @@ fun ShardListScreen(
                         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
                     ) {
                         Column(Modifier.padding(16.dp)) {
-                            Text(entry.title, style = MaterialTheme.typography.titleLarge)
+                            Text(
+                                entry.title.ifBlank {
+                                    entry.content.trim().take(60)
+                                },
+                                style = MaterialTheme.typography.titleLarge
+                            )
                             Text(entry.content, maxLines = 3)
                         }
                     }
