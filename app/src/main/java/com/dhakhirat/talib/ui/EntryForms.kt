@@ -1,3 +1,4 @@
+
 package com.dhakhirat.talib.ui
 
 import androidx.compose.foundation.layout.*
@@ -32,7 +33,12 @@ fun WordForm(
         OutlinedTextField(root, { root = it }, label = { Text("الجذر / المادة") }, modifier = Modifier.fillMaxWidth())
         OutlinedTextField(bab, { bab = it }, label = { Text("الباب") }, modifier = Modifier.fillMaxWidth())
         OutlinedTextField(notes, { notes = it }, label = { Text("ملاحظات") }, modifier = Modifier.fillMaxWidth(), minLines = 3)
-        Button(onClick = { onSave(word.trim(), meaning.trim(), root.trim(), bab.trim(), notes.trim()) }, enabled = word.isNotBlank(), modifier = Modifier.fillMaxWidth()) {
+
+        Button(
+            onClick = { onSave(word.trim(), meaning.trim(), root.trim(), bab.trim(), notes.trim()) },
+            enabled = word.isNotBlank(),
+            modifier = Modifier.fillMaxWidth()
+        ) {
             Text("حفظ اللفظ")
         }
     }
@@ -59,7 +65,12 @@ fun ExpressionForm(
         OutlinedTextField(expression, { expression = it }, label = { Text("التعبير") }, modifier = Modifier.fillMaxWidth(), minLines = 2)
         OutlinedTextField(meaning, { meaning = it }, label = { Text("المعنى") }, modifier = Modifier.fillMaxWidth(), minLines = 2)
         OutlinedTextField(notes, { notes = it }, label = { Text("ملاحظات") }, modifier = Modifier.fillMaxWidth(), minLines = 3)
-        Button(onClick = { onSave(title.trim(), expression.trim(), meaning.trim(), notes.trim()) }, enabled = expression.isNotBlank(), modifier = Modifier.fillMaxWidth()) {
+
+        Button(
+            onClick = { onSave(title.trim(), expression.trim(), meaning.trim(), notes.trim()) },
+            enabled = expression.isNotBlank(),
+            modifier = Modifier.fillMaxWidth()
+        ) {
             Text("حفظ التعبير")
         }
     }
@@ -78,9 +89,26 @@ fun ShardForm(
         modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        OutlinedTextField(title, { title = it }, label = { Text("العنوان") }, modifier = Modifier.fillMaxWidth())
-        OutlinedTextField(content, { content = it }, label = { Text("المحتوى") }, modifier = Modifier.fillMaxWidth(), minLines = 6)
-        Button(onClick = { onSave(title.trim(), content.trim()) }, enabled = title.isNotBlank() && content.isNotBlank(), modifier = Modifier.fillMaxWidth()) {
+        OutlinedTextField(
+            title,
+            { title = it },
+            label = { Text("العنوان (اختياري)") },
+            modifier = Modifier.fillMaxWidth()
+        )
+
+        OutlinedTextField(
+            content,
+            { content = it },
+            label = { Text("المحتوى") },
+            modifier = Modifier.fillMaxWidth(),
+            minLines = 6
+        )
+
+        Button(
+            onClick = { onSave(title.trim(), content.trim()) },
+            enabled = content.isNotBlank(),
+            modifier = Modifier.fillMaxWidth()
+        ) {
             Text("حفظ الشذرة")
         }
     }
