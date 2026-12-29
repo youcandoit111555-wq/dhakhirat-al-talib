@@ -113,7 +113,8 @@ fun WordDetailScreen(
     word: WordEntry,
     onEdit: () -> Unit,
     onDelete: () -> Unit,
-    onFavorite: () -> Unit
+    onFavorite: () -> Unit,
+    onAddAnother: () -> Unit
 ) {
     Column(
         modifier = Modifier
@@ -160,6 +161,16 @@ fun WordDetailScreen(
             modifier = Modifier.fillMaxWidth()
         ) {
             Text("تعديل")
+        }
+
+        OutlinedButton(
+            onClick = onAddAnother,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text(
+                "＋",
+                style = MaterialTheme.typography.headlineSmall
+            )
         }
 
         TextButton(
