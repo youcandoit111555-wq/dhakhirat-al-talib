@@ -1,4 +1,3 @@
-
 package com.dhakhirat.talib
 
 import android.net.Uri
@@ -522,7 +521,9 @@ fun AppNavigation() {
 
                             if (entry != null) {
                                 SimpleDetailScreen(
-                                    title = entry.title,
+                                    title = entry.title.ifBlank {
+                                        entry.content.trim().take(60)
+                                    },
                                     content = entry.content,
                                     onEdit = {
                                         editingShard = entry
@@ -531,7 +532,9 @@ fun AppNavigation() {
                                     onDelete = {
                                         deleteType = "shard"
                                         deleteId = entry.id
-                                        deleteTitle = entry.title
+                                        deleteTitle = entry.title.ifBlank {
+                                            entry.content.trim().take(60)
+                                        }
                                         showDeleteDialog = true
                                     }
                                 )
